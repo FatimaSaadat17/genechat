@@ -1,0 +1,9 @@
+streamlit==1.52.2
+biopython==1.86
+chromadb==1.4.1
+sentence-transformers==5.2.0
+openai==2.15.0
+python-dotenv==1.2.1
+pytest==9.0.2
+transformers==4.57.3
+torch==2.9.1
