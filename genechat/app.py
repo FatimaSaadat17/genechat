@@ -16,7 +16,7 @@ from src.rag_engine import RAGEngine, RAGError, Source, generate_answer, load_en
 if TYPE_CHECKING:
     from sentence_transformers import SentenceTransformer
 
-st.set_page_config(page_title="genechat · Literature assistant", page_icon="🧬")
+st.set_page_config(page_title="genechat · DNA facts", page_icon="🧬")
 load_dotenv(Path(__file__).with_name(".env"))
 state = st.session_state
 state.setdefault("messages", [])
@@ -106,6 +106,26 @@ def source_panel(sources: list[Source], answer: str) -> None:
             st.markdown(f"[Open in {source.source_type} ↗]({source.url})")
 
 
+st.html("""
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+  <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+    <rect width="44" height="44" rx="13" fill="#08786B"/>
+    <g fill="none" stroke-width="2.4" stroke-linecap="round">
+      <path stroke="#9ce4d3" d="M15 12H29M17 17H27M17 27H27M15 32H29"/>
+      <path stroke="white" d="M14 8C14 24 30 20 30 36M30 8C30 24 14 20 14 36"/>
+    </g>
+  </svg>
+  <span style="font-size:32px;font-weight:750;letter-spacing:-1.3px">genechat</span>
+</div>
+""")
+view = st.radio("Workspace", ["Quick facts", "Literature & chat", "Chromatin explorer"],
+                horizontal=True, label_visibility="collapsed")
+if view == "Quick facts":
+    from src.facts import show
+
+    show()
+    st.stop()
+
 with st.sidebar:
     st.subheader("Literature search")
     query = st.text_input("Gene / Variant", "BRCA1", max_chars=150,
@@ -131,20 +151,11 @@ with st.sidebar:
         for record in state.records:
             clinical_card(record)
 
-st.html("""
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-  <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
-    <rect width="44" height="44" rx="13" fill="#08786B"/>
-    <g fill="none" stroke-width="2.4" stroke-linecap="round">
-      <path stroke="#9ce4d3" d="M15 12H29M17 17H27M17 27H27M15 32H29"/>
-      <path stroke="white" d="M14 8C14 24 30 20 30 36M30 8C30 24 14 20 14 36"/>
-    </g>
-  </svg>
-  <span style="font-size:32px;font-weight:750;letter-spacing:-1.3px">genechat</span>
-</div>
-""")
-st.caption("Genomics & biomedical literature  /  PubMed + ClinVar")
-st.divider()
+if view == "Chromatin explorer":
+    from src.genome_view import viewer
+
+    viewer(query)
+    st.stop()
 
 suggestion = None
 if state.engine is None:
